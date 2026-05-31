@@ -1,0 +1,120 @@
+
+
+generator client {
+  provider = "prisma-client-js"
+  accelerate = true 
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id              String           @id @default(uuid())
+  email           String           @unique
+  password        String
+  role            Role             @default(EMPLOYEE)
+  createdAt       DateTime         @default(now())
+  updatedAt       DateTime         @updatedAt
+  managerId       String?
+  status          Status           @default(APPROVED)
+  attendance      Attendance[]
+  profile         EmployeeProfile?
+  leavesRequested Leave[]          @relation("UserLeaves")
+  payroll         Payroll?
+  manager         User?            @relation("ManagerToEmployee", fields: [managerId], references: [id])
+  employees       User[]           @relation("ManagerToEmployee")
+
+  @@index([managerId])
+}
+
+model EmployeeProfile {
+  id             String      @id @default(uuid())
+  userId         String      @unique
+  firstName      String
+  lastName       String
+  phoneNumber    String?
+  address        String?
+  jobTitle       String
+  salary         Float
+  hireDate       DateTime    @default(now())
+  category       String?
+  gender         String?
+  departmentId   String?
+  pastExperience String?
+  department     Department? @relation(fields: [departmentId], references: [id])
+  user           User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model Department {
+  id       String            @id @default(uuid())
+  name     String            @unique
+  profiles EmployeeProfile[]
+}
+
+model Leave {
+  id         String      @id @default(uuid())
+  employeeId String
+  startDate  DateTime
+  endDate    DateTime
+  reason     String
+  leaveType  String
+  status     LeaveStatus @default(PENDING_MANAGER_APPROVAL)
+  createdAt  DateTime    @default(now())
+  updatedAt  DateTime    @updatedAt
+  employee   User        @relation("UserLeaves", fields: [employeeId], references: [id])
+}
+
+model Payroll {
+  id              String   @id @default(uuid())
+  userId          String   @unique
+  basicSalary     Float
+  hra             Float
+  medical         Float
+  conveyance      Float
+  providentFund   Float
+  incomeTax       Float
+  paymentPeriod   String
+  totalEarnings   Float
+  totalDeductions Float
+  netSalary       Float
+  status          String   @default("PENDING")
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+  user            User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+model Attendance {
+  id            String    @id @default(uuid())
+  userId        String
+  user          User      @relation(fields: [userId], references: [id])
+  checkInTime   DateTime
+  checkOutTime  DateTime?
+  totalDuration Int       @default(0)
+  status        String    @default("checked_in")
+  isLate        Boolean 
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+  date          DateTime  @db.Date
+}
+
+enum Role {
+  ADMIN
+  EMPLOYEE
+  HR
+  MANAGER
+}
+
+enum Status {
+  PENDING_APPROVAL
+  APPROVED
+  DECLINED
+}
+
+enum LeaveStatus {
+  PENDING_MANAGER_APPROVAL
+  PENDING_HR_APPROVAL
+  APPROVED
+  REJECTED
+  PENDING_ADMIN_APPROVAL
+}

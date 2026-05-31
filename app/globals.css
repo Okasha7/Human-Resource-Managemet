@@ -1,0 +1,30 @@
+@import "tailwindcss";
+
+@theme inline {
+  /* Custom color tokens to enable classes like bg-dark-bg, text-dark-text */
+  --color-dark-bg: #121B32;
+  --color-dark-card: #1C2540;
+  --color-dark-border: #2D3748;
+  --color-dark-text: #E2E8F0;
+  --color-primary-blue: #4A90E2;
+  --color-accent-yellow: #F5B041;
+  --color-status-paid: #2C6F5A;
+  --color-status-pending: #7D4F50;
+}
+
+@layer base {
+  body {
+    @apply bg-dark-bg text-dark-text;
+  }
+}
+
+input[type="date"]::-webkit-calendar-picker-indicator {
+  opacity: 0;
+  
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 100%;
+  height: 100%;
+  cursor: pointer;
+}
